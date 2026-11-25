@@ -89,7 +89,7 @@ std::optional<ConcentricPattern> CenterOfRing(const BitMatrix& image, PointI cen
 		log(cur.p, LOG_R);
 		sumP += centered(cur.p);
 
-		double r = cur.radius() + (nth < 0 ? 0.5 : -0.5); // add/subtract 0.5 to go from pixel center to pixel edge
+		double r = cur.dist2Center() + (nth < 0 ? 0.5 : -0.5); // add/subtract 0.5 to go from pixel center to pixel edge
 		sumR += r;
 #ifdef PRINT_DEBUG
 		sumR2 += r * r;
