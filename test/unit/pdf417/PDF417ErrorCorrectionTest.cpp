@@ -52,7 +52,7 @@ static std::vector<int> Corrupt(std::vector<int>& codeword, int howMany, PseudoR
 		}
 	}
 	std::vector<int> erasures;
-	for (size_t i = 0; i < codeword.size(); i++)
+	for (int i = 0; i < Size(codeword); i++)
 		if (corrupted[i])
 			erasures.push_back(i);
 
@@ -128,7 +128,7 @@ TEST(PDF417ErrorCorrectionTest, Errata)
 	std::vector<int> codeword(PDF417_TEST_WITH_EC);
 	int numECC = Size(PDF417_TEST_WITH_EC) - Size(PDF417_TEST);
 	std::vector<int> erasures;
-	for (size_t i = 0; i < numECC; i++) {
+	for (int i = 0; i < numECC; i++) {
 		auto received = codeword;
 		std::fill_n(received.begin(), i + 1 + (i < numECC / 2) + (i < numECC / 3), 1);
 		erasures.push_back(i);
