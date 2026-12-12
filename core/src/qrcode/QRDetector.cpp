@@ -514,9 +514,9 @@ DetectorResults SampleQR(const BitMatrix& image, const FinderPatternSet& fp)
 	// If the bottom-right alignment pattern was not found, try to find the corner of the symbol
 	if (!brFound) {
 		auto grid = LocalGrid(image, mod2Pix, {dimension, dimension}).at({dimension - 1, dimension - 1}, {-4, -4});
-		if (auto corner = grid.findCorner(6, {1, 1})){
-			br = grid.getPos(PointI{-4, -4});
-			brOffset = PointF(1, 1);
+		if (auto corner = grid.findCorner(6, {1, 1})) {
+			br = *corner;
+			brOffset = PointF{-3, -3};
 			mod2Pix = Mod2Pix(dimension, brOffset, {fp.tl, fp.tr, br, fp.bl});
 		}
 	}
