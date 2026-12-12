@@ -422,8 +422,8 @@ static std::optional<PointF> LocateAlignmentPattern(const BitMatrix& image, doub
 		if (!cor || !image.get(*cor))
 			continue;
 
-		if (auto cor1 = CenterOfRing(image, PointI(*cor), moduleSize * 2, 1))
-			if (auto cor2 = CenterOfRing(image, PointI(*cor), moduleSize * 3, 2))
+		if (auto cor1 = CenterOfRing(image, PointI(*cor), std::ceil(moduleSize * 2), 1))
+			if (auto cor2 = CenterOfRing(image, PointI(*cor), std::ceil(moduleSize * 3), 2))
 				if (distance(*cor1, *cor2) < moduleSize / 2 && cor2->size > cor1->size) {
 					auto res = (*cor1 + *cor2) / 2;
 					log(res, LOG_I);
