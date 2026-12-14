@@ -205,7 +205,7 @@ bool BarcodeData::operator==(const BarcodeData& o) const
 
 	// handle MatrixCodes first
 	if (!(format & BarcodeFormat::AllLinear)) {
-		if (content.bytes != o.content.bytes)
+		if (error != o.error || (isValid() && content.bytes != o.content.bytes))
 			return false;
 
 		// At this point both are valid with the same content or both are in error.
