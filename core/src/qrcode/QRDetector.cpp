@@ -130,6 +130,8 @@ FinderPatternSets GenerateFinderPatternSets(FinderPatterns& patterns)
 	};
 	const double cosUpper = std::cos(60. / 180 * std::numbers::pi);
 	const double cosLower = std::cos(120. / 180 * std::numbers::pi);
+	const double cosUpperRelaxed = std::cos(30. / 180 * std::numbers::pi);
+	const double cosLowerRelaxed = std::cos(150. / 180 * std::numbers::pi);
 
 #if 1
 	if (Size(patterns) < 3)
@@ -261,7 +263,9 @@ FinderPatternSets GenerateFinderPatternSets(FinderPatterns& patterns)
 
 				// Make sure the angle between AB and BC does not deviate from 90° too much
 				auto cosAB_BC = (distAB2 + distBC2 - distAC2) / (2 * distAB * distBC);
-				if (useFilters && (std::isnan(cosAB_BC) || cosAB_BC > cosUpper || cosAB_BC < cosLower)) {
+				if (std::isnan(cosAB_BC)
+					|| cosAB_BC > (useFilters ? cosUpper : cosUpperRelaxed)
+					|| cosAB_BC < (useFilters ? cosLower : cosLowerRelaxed)) {
 					stats.rejAngle++;
 					continue;
 				}
