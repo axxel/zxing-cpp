@@ -23,20 +23,25 @@ static std::optional<ConcentricPattern> AverageEdgePixels(BitMatrixCursorI cur, 
 		sum += centered(cur.p) + centered(cur.p + cur.back());
 		log(cur.p + cur.back(), LOG_G);
 	}
-	return ConcentricPattern{sum / (2 * numOfEdges), totalSteps};
+	return ConcentricPattern{sum / (2 * numOfEdges), totalSteps * length(cur.d)};
 }
 
 static std::optional<ConcentricPattern> CenterOfDoubleCross(const BitMatrix& image, PointI center, int width, int numOfEdges)
 {
 	PointF sumP = {};
 	PointF::value_t sumS = 0;
+	double m = std::numeric_limits<double>::max(), M = 0;
 	for (auto d : {PointI{0, 1}, {1, 0}, {1, 1}, {1, -1}}) {
 		auto avr1 = AverageEdgePixels({image, center,  d}, width * 3 / 5, numOfEdges);
 		auto avr2 = AverageEdgePixels({image, center, -d}, width * 3 / 5, numOfEdges);
 		if (!avr1 || !avr2)
 			return {};
-		auto [m, M] = std::minmax(avr1->size, avr2->size);
-		if (M > 1.2 * m + 1) // only accept if the two legs are very similar in size
+		auto [md, Md] = std::minmax(avr1->size, avr2->size);
+		if (Md > 1.2 * md + 1) // only accept if the two legs are very similar in size
+			return {};
+		UpdateMin(m, md);
+		UpdateMax(M, Md);
+		if (M > 1.5 * m + 1) // only accept if all legs are consistent with a square
 			return {};
 		sumP += *avr1 + *avr2;
 		sumS += avr1->size + avr2->size;
