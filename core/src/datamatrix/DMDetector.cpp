@@ -987,8 +987,8 @@ static DetectorResults Scan(EdgeTracer& startTracer, std::array<DMRegressionLine
 		int dimT, dimR;
 		double fracT, fracR;
 		auto splitDouble = [](double d, int* i, double* f) {
-			*i = std::isnormal(d) ? narrow_cast<int>(std::lround(d)) : 0;
-			*f = std::isnormal(d) ? std::abs(d - *i) : INFINITY;
+			*i = 0 < d && d < INT_MAX / 2 ? narrow_cast<int>(std::lround(d)) : 0;
+			*f = 0 < d && d < INT_MAX / 2 ? std::abs(d - *i) : INFINITY;
 		};
 		splitDouble(lineT.modules(tl, tr), &dimT, &fracT);
 		splitDouble(lineR.modules(br, tr), &dimR, &fracR);
@@ -1039,6 +1039,7 @@ static DetectorResults Scan(EdgeTracer& startTracer, std::array<DMRegressionLine
 
 		auto mod2Pix = PerspectiveTransform(Rectangle(dimT, dimR, 0), sourcePoints);
 		auto pix2Mod = PerspectiveTransform(sourcePoints, Rectangle(dimT, dimR, 0));
+		CHECK(mod2Pix.isValid() && pix2Mod.isValid());
 
 #if 1
 		std::vector<int> apX(version->dataBlocksX() + 1), apY(version->dataBlocksY() + 1);
