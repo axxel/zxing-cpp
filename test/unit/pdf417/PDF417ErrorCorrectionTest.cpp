@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "PseudoRandom.h"
+#include "ReedSolomon.h"
 #include "ZXAlgorithms.h"
 #include "librscpp/decode.h"
 
@@ -135,6 +136,18 @@ TEST(PDF417ErrorCorrectionTest, Errata)
 		CheckDecode(received, erasures, i);
 	}
 }
+
+TEST(PDF417ErrorCorrectionTest, ReserveECCForErasures)
+{
+	PseudoRandom random(0x12345678);
+	for (int i = 0; i < 100; ++i) {
+		std::vector<int> codeword(PDF417_TEST_WITH_EC);
+		auto erasures = Corrupt(codeword, NUM_ECC, random, 929);
+		erasures.resize(NUM_ECC - 2);
+		EXPECT_FALSE(ReedSolomonDecode(RSField::PDF417, codeword, NUM_ECC, erasures));
+	}
+}
+
 TEST(PDF417ErrorCorrectionTest, TooManyErrors)
 {
 	std::vector<int> codeword(PDF417_TEST_WITH_EC);
