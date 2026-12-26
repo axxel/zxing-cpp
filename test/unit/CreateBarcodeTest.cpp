@@ -463,6 +463,26 @@ TEST(CreateBarcodeTest, RandomDataBar)
 #endif // ZXING_READERS
 
 #if defined(ZXING_READERS)
+TEST(CreateBarcodeTest, StretchedMatrix)
+{
+	std::string text = "zxing-cpp";
+	for (auto format : BarcodeFormats::list(AllMatrix)) {
+		if (!(format & AllCreatable) || format == AztecRune)
+			continue;
+
+		auto created = CreateBarcodeFromText(text, format);
+		auto image = WriteBarcodeToImage(created, WriterOptions().scale(20));
+		ImageView stretched(image.data(), image.width() / 5, image.height() / 4, ImageFormat::Lum, image.rowStride() * 4, 5);
+
+		for (bool isPure : {true, false}) {
+			if (isPure && (format & (Aztec | QRCode)))
+				continue;
+			auto result = ReadBarcode(stretched, ReaderOptions().formats(format).isPure(isPure));
+			EXPECT_TRUE(result.isValid()) << "format: " << ToString(format) << ", isPure: " << isPure;
+		}
+	}
+}
+
 TEST(CreateBarcodeTest, PureMatrixRotatedPosition)
 {
 	for (auto format : BarcodeFormats::list(AllMatrix)) {
